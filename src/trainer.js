@@ -1,22 +1,22 @@
 // Fretboard trainer page: draw a note on a treble staff, let the player tap it on the neck.
 
-import { AudioEngine } from './audio.js?v=36';
-import { GLYPHS } from './notation-glyphs.js?v=36';
+import { AudioEngine } from './audio.js?v=37';
+import { GLYPHS } from './notation-glyphs.js?v=37';
 import {
   STRINGS, positionsFor, spell, ledgerLines, nextQuestion, answersFor, noteLabel, judgeTap, positionKey, hasInlay,
-} from './fretboard.js?v=36';
+} from './fretboard.js?v=37';
 
-import { renderNeck } from './neck.js?v=36';
+import { renderNeck } from './neck.js?v=37';
 import {
   recordQuestion, heatValue, heatBin, worstPlaces, HEAT_COLOURS, HEAT_INK,
-} from './heatmap.js?v=36';
+} from './heatmap.js?v=37';
 
 const $ = (id) => document.getElementById(id);
 const STORE = 'strumstudio.fretboard';
 const SVG = 'http://www.w3.org/2000/svg';
 const engine = new AudioEngine();
 
-const settings = { maxFret: 12, strings: [0, 1, 2, 3, 4, 5], accidentals: false, anyOctave: false, showName: false, sound: true };
+const settings = { maxFret: 12, strings: [0, 1, 2, 3, 4, 5], accidentals: true, anyOctave: false, showName: false, sound: true };
 const stats = { right: 0, total: 0, streak: 0, best: 0 };
 let question = null;
 let missed = false;
@@ -34,6 +34,8 @@ function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORE));
     if (saved && saved.settings) Object.assign(settings, saved.settings);
+    // Sharps and flats became the default; turn them on once for settings saved before that.
+    if (saved && saved.settings && !saved.settings.v) settings.accidentals = true;
     if (saved && Number.isInteger(saved.best)) stats.best = saved.best;
     if (saved && saved.heat && typeof saved.heat === 'object') heat = saved.heat;
     if (saved && ['misses', 'time'].includes(saved.heatMetric)) heatMetric = saved.heatMetric;
@@ -43,7 +45,7 @@ function load() {
   if (!settings.strings.length) settings.strings = [0, 1, 2, 3, 4, 5];
 }
 function save() {
-  try { localStorage.setItem(STORE, JSON.stringify({ settings, best: stats.best, heat, heatMetric })); } catch (e) { /* storage unavailable */ }
+  try { localStorage.setItem(STORE, JSON.stringify({ settings: { ...settings, v: 2 }, best: stats.best, heat, heatMetric })); } catch (e) { /* storage unavailable */ }
 }
 
 const positions = () => positionsFor({ strings: settings.strings, maxFret: settings.maxFret });
