@@ -1,22 +1,22 @@
 // Fretboard trainer page: draw a note on a treble staff, let the player tap it on the neck.
 
-import { AudioEngine } from './audio.js?v=37';
-import { GLYPHS } from './notation-glyphs.js?v=37';
+import { AudioEngine } from './audio.js?v=38';
+import { GLYPHS } from './notation-glyphs.js?v=38';
 import {
-  STRINGS, positionsFor, spell, ledgerLines, nextQuestion, answersFor, noteLabel, judgeTap, positionKey, hasInlay,
-} from './fretboard.js?v=37';
+  STRINGS, positionsFor, spellInKey, ledgerLines, KEYS, keySignatureSteps, nextQuestion, answersFor, noteLabel, judgeTap, positionKey, hasInlay,
+} from './fretboard.js?v=38';
 
-import { renderNeck } from './neck.js?v=37';
+import { renderNeck } from './neck.js?v=38';
 import {
   recordQuestion, heatValue, heatBin, worstPlaces, HEAT_COLOURS, HEAT_INK,
-} from './heatmap.js?v=37';
+} from './heatmap.js?v=38';
 
 const $ = (id) => document.getElementById(id);
 const STORE = 'strumstudio.fretboard';
 const SVG = 'http://www.w3.org/2000/svg';
 const engine = new AudioEngine();
 
-const settings = { maxFret: 12, strings: [0, 1, 2, 3, 4, 5], accidentals: true, anyOctave: false, showName: false, sound: true };
+const settings = { maxFret: 12, strings: [0, 1, 2, 3, 4, 5], key: 'C', accidentals: true, anyOctave: false, showName: false, sound: true };
 const stats = { right: 0, total: 0, streak: 0, best: 0 };
 let question = null;
 let missed = false;
@@ -40,6 +40,7 @@ function load() {
     if (saved && saved.heat && typeof saved.heat === 'object') heat = saved.heat;
     if (saved && ['misses', 'time'].includes(saved.heatMetric)) heatMetric = saved.heatMetric;
   } catch (e) { /* first visit */ }
+  if (!KEYS.some((k) => k.name === settings.key)) settings.key = 'C';
   if (![4, 7, 12, 15].includes(settings.maxFret)) settings.maxFret = 12;
   settings.strings = (Array.isArray(settings.strings) ? settings.strings : []).filter((s) => s >= 0 && s <= 5);
   if (!settings.strings.length) settings.strings = [0, 1, 2, 3, 4, 5];
@@ -48,6 +49,8 @@ function save() {
   try { localStorage.setItem(STORE, JSON.stringify({ settings: { ...settings, v: 2 }, best: stats.best, heat, heatMetric })); } catch (e) { /* storage unavailable */ }
 }
 
+const keySig = () => KEYS.find((k) => k.name === settings.key).sig;
+const prettyKey = (name) => name.replace('b', '♭');
 const positions = () => positionsFor({ strings: settings.strings, maxFret: settings.maxFret });
 
 // ---------- staff ----------
@@ -67,20 +70,27 @@ function drawStaff() {
   svg.innerHTML = '';
   for (let s = 0; s <= 8; s += 2) svg.appendChild(svgEl('line', { x1: 4, x2: 216, y1: yOf(s), y2: yOf(s), class: 'staff-line' }));
   svg.appendChild(glyph('gClef', 10, yOf(2)));
+  let sigEnd = 46;
+  for (const k of keySignatureSteps(keySig())) {
+    const name = k.accidental === '#' ? 'accidentalSharp' : 'accidentalFlat';
+    svg.appendChild(glyph(name, sigEnd, yOf(k.step)));
+    sigEnd += GLYPHS[name].advance * SCALE + 2;
+  }
   if (!question) return;
-  const { written, step } = question;
+  const { written, step, shown } = question;
   const headW = GLYPHS.noteheadWhole.advance * SCALE;
-  const x = 132 - headW / 2;
+  const x = Math.max(132 - headW / 2, sigEnd + 30);
   for (const l of ledgerLines(step)) {
     svg.appendChild(svgEl('line', { x1: x - 6, x2: x + headW + 6, y1: yOf(l), y2: yOf(l), class: 'staff-line' }));
   }
   svg.appendChild(glyph('noteheadWhole', x, yOf(step)));
-  if (written.accidental) {
-    const name = written.accidental === '#' ? 'accidentalSharp' : 'accidentalFlat';
+  if (shown) {
+    const name = { '#': 'accidentalSharp', b: 'accidentalFlat', n: 'accidentalNatural' }[shown];
     svg.appendChild(glyph(name, x - GLYPHS[name].advance * SCALE - 5, yOf(step)));
   }
   const label = noteLabel(written);
-  svg.setAttribute('aria-label', `Treble staff showing ${label.replace('♯', ' sharp').replace('♭', ' flat')}`);
+  const keyText = keySig() ? `, key of ${prettyKey(settings.key)} major` : '';
+  svg.setAttribute('aria-label', `Treble staff${keyText} showing ${label.replace('♯', ' sharp').replace('♭', ' flat')}${shown === 'n' ? ' natural' : ''}`);
   $('noteName').textContent = label;
   $('noteName').hidden = !settings.showName;
 }
@@ -129,7 +139,7 @@ function renderScore() {
 
 function newQuestion() {
   clearTimeout(advanceTimer);
-  question = nextQuestion({ positions: positions(), naturalsOnly: !settings.accidentals, prev: question });
+  question = nextQuestion({ positions: positions(), naturalsOnly: !settings.accidentals, sig: keySig(), prev: question });
   targets = question ? answersFor(question, positions(), settings.anyOctave) : [];
   found = new Set();
   missed = false;
@@ -174,7 +184,7 @@ function tap(s, f) {
   const midi = STRINGS.find((x) => x.index === s).open + f;
   play(midi);
   const c = cell(s, f);
-  const flat = question.written.accidental === 'b';
+  const flat = question.written.accidental === 'b' || keySig() < 0;
   const name = noteLabel(question.written);
   const result = judgeTap(question, targets, found, { string: s, fret: f }, settings.anyOctave);
   if (result === 'again') return;
@@ -182,7 +192,7 @@ function tap(s, f) {
     c.classList.add('miss');
     if (!missed) { missed = true; stats.streak = 0; renderScore(); }
     $('feedback').className = 'feedback bad';
-    $('feedback').textContent = `That's ${noteLabel(spell(midi + 12, flat))}. Try again${targets.length > 1 ? ` (${progress()})` : ''}.`;
+    $('feedback').textContent = `That's ${noteLabel(spellInKey(midi + 12, keySig(), flat))}. Try again${targets.length > 1 ? ` (${progress()})` : ''}.`;
     return;
   }
   const now = performance.now();
@@ -219,7 +229,7 @@ function showMe() {
 const placeName = (key) => {
   const [s, f] = key.split(':').map(Number);
   const st = STRINGS.find((x) => x.index === s);
-  return { st, fret: f, where: `${st.name} string, ${f === 0 ? 'open' : `fret ${f}`}`, note: noteLabel(spell(st.open + f + 12)) };
+  return { st, fret: f, where: `${st.name} string, ${f === 0 ? 'open' : `fret ${f}`}`, note: noteLabel(spellInKey(st.open + f + 12, keySig(), keySig() < 0)) };
 };
 const seconds = (v) => `${v < 10 ? v.toFixed(1) : Math.round(v)}s`;
 
@@ -294,7 +304,9 @@ function renderHeat() {
 // ---------- settings ----------
 function renderSettings() {
   $('fretRange').value = settings.maxFret;
+  $('key').value = settings.key;
   $('accidentals').checked = settings.accidentals;
+  $('accidentalsText').textContent = keySig() ? 'Include notes outside the key (naturals, sharps and flats)' : 'Include sharps and flats';
   $('anyOctave').checked = settings.anyOctave;
   $('showName').checked = settings.showName;
   $('sound').checked = settings.sound;
@@ -310,7 +322,7 @@ function renderSettings() {
     pick.appendChild(b);
   }
   const strings = settings.strings.length === 6 ? 'all strings' : `${settings.strings.length} string${settings.strings.length === 1 ? '' : 's'}`;
-  $('settingsSummary').textContent = `Frets 0 to ${settings.maxFret}, ${strings}${settings.accidentals ? ', sharps and flats' : ''}`;
+  $('settingsSummary').textContent = `Frets 0 to ${settings.maxFret}, ${strings}${keySig() ? `, key of ${prettyKey(settings.key)}` : ''}${settings.accidentals ? (keySig() ? ', notes outside the key' : ', sharps and flats') : ''}`;
 }
 
 function changedSettings() {
@@ -327,6 +339,7 @@ function wire() {
   });
   $('showMe').addEventListener('click', showMe);
   $('skip').addEventListener('click', newQuestion);
+  $('key').addEventListener('change', () => { settings.key = $('key').value; changedSettings(); });
   $('fretRange').addEventListener('change', () => { settings.maxFret = +$('fretRange').value; changedSettings(); });
   $('stringPick').addEventListener('click', (e) => {
     const b = e.target.closest('[data-s]');
@@ -366,6 +379,7 @@ function wire() {
 
 function init() {
   load();
+  for (const k of KEYS) $('key').add(new Option(k.sig ? `${prettyKey(k.name)} major (${Math.abs(k.sig)} ${k.sig > 0 ? 'sharp' : 'flat'}${Math.abs(k.sig) > 1 ? 's' : ''})` : 'C major (no sharps or flats)', k.name));
   renderSettings();
   drawFretboard();
   wire();

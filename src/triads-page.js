@@ -1,10 +1,10 @@
 // Triad shapes page: every close-voiced triad on a set of three strings, up the neck.
 
-import { AudioEngine } from './audio.js?v=37';
-import { renderNeck, playNotes } from './neck.js?v=37';
+import { AudioEngine } from './audio.js?v=38';
+import { renderNeck, playNotes } from './neck.js?v=38';
 import {
   ROOTS, TRIADS, STRING_SETS, INVERSIONS, triadShapes, spellFrom, pretty,
-} from './shapes.js?v=37';
+} from './shapes.js?v=38';
 
 const $ = (id) => document.getElementById(id);
 const STORE = 'strumstudio.triads';

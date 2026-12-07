@@ -84,3 +84,32 @@ test('inlay dots sit in the middle of the neck, doubled at the 12th fret', () =>
   assert.deepEqual(at(12), [2, 4]); // between D and A, and between B and G
   for (const fret of [0, 1, 2, 4, 6, 8, 10, 11, 13, 14]) assert.deepEqual(at(fret), []);
 });
+
+test('in a key, notes take the key spelling and outside notes show naturals', async () => {
+  const { spellInKey, shownAccidental, inKey, keySignatureSteps } = await import('../src/fretboard.js');
+  // D major: F♯ needs no sign, F needs a natural, C♯ needs no sign.
+  assert.deepEqual(spellInKey(66, 2), { letter: 'F', accidental: '#', octave: 4 });
+  assert.equal(shownAccidental(spellInKey(66, 2), 2), '');
+  assert.equal(shownAccidental(spellInKey(65, 2), 2), 'n');
+  assert.equal(shownAccidental(spellInKey(73, 2), 2), '');
+  // F major: B♭ is in the key, B needs a natural.
+  assert.deepEqual(spellInKey(70, -1), { letter: 'B', accidental: 'b', octave: 4 });
+  assert.equal(shownAccidental(spellInKey(71, -1), -1), 'n');
+  // C major is the old behaviour: sharps show a sharp, naturals show nothing.
+  assert.equal(shownAccidental(spellInKey(61, 0), 0), '#');
+  assert.equal(shownAccidental(spellInKey(60, 0), 0), '');
+  assert.ok(inKey(66, 2) && !inKey(65, 2));
+  assert.deepEqual(keySignatureSteps(2).map((k) => k.step), [8, 5]);
+  assert.deepEqual(keySignatureSteps(-3).map((k) => k.step), [4, 7, 3]);
+});
+
+test('key-only questions stay in the key; with outside notes on, naturals turn up', async () => {
+  const { nextQuestion, positionsFor, inKey } = await import('../src/fretboard.js');
+  const positions = positionsFor({ maxFret: 12 });
+  let seed = 7;
+  const rand = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  for (let i = 0; i < 200; i++) assert.ok(inKey(nextQuestion({ positions, naturalsOnly: true, sig: 3, rand }).midi, 3));
+  const shown = new Set();
+  for (let i = 0; i < 300; i++) shown.add(nextQuestion({ positions, naturalsOnly: false, sig: 3, rand }).shown);
+  assert.deepEqual([...shown].sort(), ['', '#', 'b', 'n']);
+});

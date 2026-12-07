@@ -1,18 +1,18 @@
 // UI, scheduling and import flow.
 
-import { AudioEngine } from './audio.js?v=37';
-import { FLAT_MAJOR_TONICS, keyMajorTonic, mod12, parseChord, pcName, transposeChord, detectChords } from './music.js?v=37';
+import { AudioEngine } from './audio.js?v=38';
+import { FLAT_MAJOR_TONICS, keyMajorTonic, mod12, parseChord, pcName, transposeChord, detectChords } from './music.js?v=38';
 import {
   CELLS, barLength, buildEvents, clickBeats, chordsToChart, defaultCells, formatChart, parseChart, presetsFor, resampleCells,
-} from './song.js?v=37';
-import { KINDS, LIBRARY } from './library.js?v=37';
-import { MELODIES } from './melodies.js?v=37';
-import { holdToStep } from './hold-step.js?v=37';
-import { parseAny, parseABC } from './parsers.js?v=37';
+} from './song.js?v=38';
+import { KINDS, LIBRARY } from './library.js?v=38';
+import { MELODIES } from './melodies.js?v=38';
+import { holdToStep } from './hold-step.js?v=38';
+import { parseAny, parseABC } from './parsers.js?v=38';
 import {
   CHORD_TYPES, MAX_CHORDS_PER_BAR, applyDrop, barsFromChart, chartFromBars, chartKey, chordName, keyUsesFlats,
   paletteFor, removeBar,
-} from './chart-edit.js?v=37';
+} from './chart-edit.js?v=38';
 
 const $ = (id) => document.getElementById(id);
 const el = new Proxy({}, { get: (t, k) => t[k] || (t[k] = $(k)) });
