@@ -2,7 +2,7 @@
 // treble staff, and checking an answer. Guitar music is written an octave above how it sounds,
 // so written middle C (C4) is the C on the A string, 3rd fret.
 
-import { OPEN_STRINGS } from './music.js?v=37';
+import { OPEN_STRINGS } from './music.js?v=38';
 
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const NATURAL_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -29,6 +29,52 @@ export function spell(writtenMidi, flat = false) {
   return { letter, accidental, octave };
 }
 
+// ---------- keys ----------
+/** Major keys offered, by key signature: positive counts sharps, negative counts flats. */
+export const KEYS = [
+  { name: 'C', sig: 0 }, { name: 'G', sig: 1 }, { name: 'D', sig: 2 }, { name: 'A', sig: 3 }, { name: 'E', sig: 4 }, { name: 'B', sig: 5 },
+  { name: 'F', sig: -1 }, { name: 'Bb', sig: -2 }, { name: 'Eb', sig: -3 }, { name: 'Ab', sig: -4 }, { name: 'Db', sig: -5 },
+];
+const SHARP_ORDER = ['F', 'C', 'G', 'D', 'A', 'E', 'B'];
+const FLAT_ORDER = ['B', 'E', 'A', 'D', 'G', 'C', 'F'];
+
+/** The accidental the key signature puts on a letter: '#', 'b' or ''. */
+export const keyAccidental = (letter, sig = 0) => {
+  if (sig > 0) return SHARP_ORDER.indexOf(letter) < sig ? '#' : '';
+  if (sig < 0) return FLAT_ORDER.indexOf(letter) < -sig ? 'b' : '';
+  return '';
+};
+
+/** The letters of a key signature in the order they are written, with their accidental. */
+export const keySignature = (sig = 0) => (sig > 0 ? SHARP_ORDER.slice(0, sig).map((l) => ({ letter: l, accidental: '#' }))
+  : FLAT_ORDER.slice(0, -sig).map((l) => ({ letter: l, accidental: 'b' })));
+
+/** Staff steps of the key signature accidentals on a treble staff, in the usual places. */
+const SIG_STEPS = { '#': { F: 8, C: 5, G: 9, D: 6, A: 3, E: 7, B: 4 }, b: { B: 4, E: 7, A: 3, D: 6, G: 2, C: 5, F: 1 } };
+export const keySignatureSteps = (sig = 0) => keySignature(sig).map((k) => ({ ...k, step: SIG_STEPS[k.accidental][k.letter] }));
+
+const ACC_SEMIS = { '': 0, '#': 1, b: -1 };
+const withOctave = (writtenMidi, letter, accidental) => ({ letter, accidental, octave: Math.floor((writtenMidi - NATURAL_PC[letter] - ACC_SEMIS[accidental]) / 12) - 1 });
+
+/** Is this pitch one of the key's seven notes? */
+export const inKey = (midi, sig = 0) => LETTERS.some((l) => (((NATURAL_PC[l] + ACC_SEMIS[keyAccidental(l, sig)] - midi) % 12) + 12) % 12 === 0);
+
+/**
+ * Spell a written pitch in a key: notes of the key take the key's spelling (F♯ in D), white-key
+ * notes outside it are naturals (F♮ in D), and black-key notes outside it are spelled sharp, or
+ * flat when `flat` is true.
+ */
+export function spellInKey(writtenMidi, sig = 0, flat = false) {
+  for (const l of LETTERS) {
+    const acc = keyAccidental(l, sig);
+    if ((((NATURAL_PC[l] + ACC_SEMIS[acc] - writtenMidi) % 12) + 12) % 12 === 0) return withOctave(writtenMidi, l, acc);
+  }
+  return spell(writtenMidi, flat);
+}
+
+/** The accidental to draw beside the note, given the key signature: '#', 'b', 'n' (natural) or ''. */
+export const shownAccidental = ({ letter, accidental }, sig = 0) => (accidental === keyAccidental(letter, sig) ? '' : accidental || 'n');
+
 /** Staff position in half-spaces above the bottom line (E4): lines are the even numbers 0 to 8. */
 export const staffStep = ({ letter, octave }) => LETTERS.indexOf(letter) + 7 * octave - (2 + 7 * 4);
 
@@ -46,14 +92,15 @@ export const noteLabel = ({ letter, accidental, octave }) => `${letter}${acciden
  * Pick the next note to find. Returns { midi (sounding), written: spelling, step }.
  * `rand` is injectable for tests. Avoids repeating the previous pitch when there is a choice.
  */
-export function nextQuestion({ positions, naturalsOnly = true, prev = null, rand = Math.random }) {
+export function nextQuestion({ positions, naturalsOnly = true, sig = 0, prev = null, rand = Math.random }) {
   let pool = [...new Set(positions.map((p) => p.midi))];
-  if (naturalsOnly) pool = pool.filter(isNatural);
+  // "Naturals only" means the key's own notes: the white keys in C, F♯ and C♯ as well in D.
+  if (naturalsOnly) pool = pool.filter((m) => inKey(m, sig));
   if (pool.length > 1 && prev) pool = pool.filter((m) => m !== prev.midi);
   if (!pool.length) return null;
   const midi = pool[Math.floor(rand() * pool.length)];
-  const written = spell(midi + 12, !isNatural(midi) && rand() < 0.5);
-  return { midi, written, step: staffStep(written) };
+  const written = spellInKey(midi + 12, sig, !isNatural(midi) && rand() < 0.5);
+  return { midi, written, step: staffStep(written), shown: shownAccidental(written, sig) };
 }
 
 const samePitch = (a, b, anyOctave) => (anyOctave ? ((a - b) % 12 + 12) % 12 === 0 : a === b);

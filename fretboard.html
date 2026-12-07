@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Strum Studio">
-  <link rel="stylesheet" href="styles.css?v=37">
+  <link rel="stylesheet" href="styles.css?v=38">
 </head>
 <body>
 <header class="masthead">
@@ -97,13 +97,17 @@
           <option value="15">Frets 0 to 15</option>
         </select>
       </label>
+      <label class="field">
+        <span>Key</span>
+        <select id="key"></select>
+      </label>
       <div class="field">
         <span id="stringsLabel">Strings</span>
         <div id="stringPick" class="segmented" role="group" aria-labelledby="stringsLabel"></div>
       </div>
     </div>
     <div class="checks trainer-checks">
-      <label><input id="accidentals" type="checkbox" checked> Include sharps and flats</label>
+      <label><input id="accidentals" type="checkbox" checked> <span id="accidentalsText">Include sharps and flats</span></label>
       <label><input id="anyOctave" type="checkbox"> Any octave counts</label>
       <label><input id="showName" type="checkbox"> Show the note name</label>
       <label><input id="sound" type="checkbox" checked> Play the note I tap</label>
@@ -118,6 +122,6 @@
   <p>Everything stays on your device. Notation symbols from the Bravura font by Steinberg, used under the <a href="licenses/Bravura-OFL.txt">SIL Open Font License</a>. Guitar recordings from the <a href="https://github.com/gleitz/midi-js-soundfonts">FluidR3 GM soundfont</a> by Frank Wen, used under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
 </footer>
 
-<script type="module" src="src/trainer.js?v=37"></script>
+<script type="module" src="src/trainer.js?v=38"></script>
 </body>
 </html>
