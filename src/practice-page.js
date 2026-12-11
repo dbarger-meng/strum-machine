@@ -1,12 +1,12 @@
 // Practice page: this week's plan as a checklist, and the lesson examples, each of which can
 // play its notes, its notes over a backing band, or the backing alone.
 
-import { AudioEngine } from './audio.js?v=40';
-import { holdToStep } from './hold-step.js?v=40';
-import { parseChart, buildEvents, clickBeats } from './song.js?v=40';
+import { AudioEngine } from './audio.js?v=41';
+import { holdToStep } from './hold-step.js?v=41';
+import { parseChart, buildEvents, clickBeats } from './song.js?v=41';
 import {
-  WEEK, EXAMPLES, exampleById, tabNotes, asciiTab, dayMinutes, secondsPerQuarter, QUARTERS_PER_BEAT,
-} from './practice.js?v=40';
+  WEEK, EXAMPLES, LESSONS, exampleById, tabNotes, asciiTab, dayMinutes, secondsPerQuarter, QUARTERS_PER_BEAT,
+} from './practice.js?v=41';
 
 const $ = (id) => document.getElementById(id);
 const STORE = 'strumstudio.practice';
@@ -98,6 +98,25 @@ function renderPlan() {
     const li = el('li', null, x.text);
     if (x.ex) li.append(exLinks(x.ex));
     extra.appendChild(li);
+  }
+}
+
+// ---------- how-to sections ----------
+
+function renderLessons() {
+  const wrap = $('lessons');
+  wrap.innerHTML = '';
+  for (const l of LESSONS) {
+    const sec = el('section', 'card');
+    sec.setAttribute('aria-labelledby', `h-${l.id}`);
+    const head = el('div', 'card-head');
+    const h = el('h2', null, l.title);
+    h.id = `h-${l.id}`;
+    head.append(h);
+    sec.append(head);
+    for (const p of l.paras) sec.append(el('p', 'lesson-text', p));
+    sec.append(exLinks(l.ex));
+    wrap.append(sec);
   }
 }
 
@@ -273,6 +292,7 @@ function renderExamples() {
 function init() {
   load();
   renderPlan();
+  renderLessons();
   renderExamples();
   const loop = $('loop');
   loop.checked = state.loop;

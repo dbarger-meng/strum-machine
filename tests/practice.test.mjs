@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  EXAMPLES, WEEK, exampleById, tabNotes, parseTabBars, asciiTab, dayMinutes, secondsPerQuarter,
+  EXAMPLES, WEEK, LESSONS, exampleById, tabNotes, parseTabBars, asciiTab, dayMinutes, secondsPerQuarter,
 } from '../src/practice.js';
 import { parseChart, buildEvents, barLength } from '../src/song.js';
 
@@ -63,4 +63,21 @@ test('the tempo counts half notes, so eighth notes go four to a beat', () => {
   // Salt Creek is marked half note = 160: a bar of 4/4 takes 0.75 s and an eighth note 0.09375 s.
   assert.ok(Math.abs(secondsPerQuarter(160) * 4 - 0.75) < 1e-9);
   assert.ok(Math.abs(secondsPerQuarter(160) * 0.5 - 0.09375) < 1e-9);
+});
+
+test('how-to sections have text and point only at real examples', () => {
+  assert.ok(LESSONS.length >= 1);
+  for (const l of LESSONS) {
+    assert.ok(l.title && l.paras.length > 0, `${l.id}: empty`);
+    for (const id of l.ex) assert.ok(exampleById(id), `${l.id}: no example ${id}`);
+  }
+});
+
+test('the triad-to-box examples stay in their chord\'s pentatonic scale', () => {
+  const pcs = (names) => new Set(names);
+  const G_PENT = pcs([7, 9, 11, 2, 4]);
+  const C_PENT = pcs([0, 2, 4, 7, 9]);
+  for (const [id, scale] of [['g-triad-box', G_PENT], ['c-triad-box', C_PENT]]) {
+    for (const n of tabNotes(exampleById(id).tab).notes) assert.ok(scale.has(n.midi % 12), `${id}: ${n.string}:${n.fret} is outside the box`);
+  }
 });
