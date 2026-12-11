@@ -1,12 +1,12 @@
 // Practice page: this week's plan as a checklist, and the lesson examples, each of which can
 // play its notes, its notes over a backing band, or the backing alone.
 
-import { AudioEngine } from './audio.js?v=39';
-import { holdToStep } from './hold-step.js?v=39';
-import { parseChart, buildEvents, clickBeats } from './song.js?v=39';
+import { AudioEngine } from './audio.js?v=40';
+import { holdToStep } from './hold-step.js?v=40';
+import { parseChart, buildEvents, clickBeats } from './song.js?v=40';
 import {
-  WEEK, EXAMPLES, exampleById, tabNotes, asciiTab, dayMinutes,
-} from './practice.js?v=39';
+  WEEK, EXAMPLES, exampleById, tabNotes, asciiTab, dayMinutes, secondsPerQuarter, QUARTERS_PER_BEAT,
+} from './practice.js?v=40';
 
 const $ = (id) => document.getElementById(id);
 const STORE = 'strumstudio.practice';
@@ -104,7 +104,7 @@ function renderPlan() {
 // ---------- playback ----------
 
 const play = { id: null, mode: null, events: [], loopLen: 0, lead: 0, tempo: 80, t0: 0, scheduledTo: 0, timer: null };
-const spb = () => 60 / play.tempo;
+const spb = () => secondsPerQuarter(play.tempo); // seconds per quarter note
 const beatAt = (t) => (t - play.t0) / spb();
 const timeOf = (beat) => play.t0 + beat * spb();
 
@@ -121,7 +121,10 @@ function eventsFor(ex, mode) {
 /** Sound events with beats counted from the start of playback, count-in included. */
 function eventsInRange(b0, b1) {
   const out = [];
-  if (b0 < play.lead) for (const c of clickBeats(b0, Math.min(b1, play.lead), 4)) out.push(c);
+  // Count-in clicks fall on the tempo beats (half notes), two to the bar.
+  if (b0 < play.lead) {
+    for (const c of clickBeats(b0, Math.min(b1, play.lead), 4)) if (c.beat % QUARTERS_PER_BEAT === 0) out.push(c);
+  }
   const from = Math.max(0, Math.floor((b0 - play.lead) / play.loopLen));
   const to = Math.floor((b1 - play.lead) / play.loopLen);
   for (let k = from; k <= to; k++) {
@@ -177,7 +180,7 @@ function start(ex, mode) {
   const built = eventsFor(ex, mode);
   Object.assign(play, {
     id: ex.id, mode, events: built.events, loopLen: built.loopLen,
-    lead: mode === 'notes' ? 0 : built.barLen, // a bar of clicks before the band comes in
+    lead: mode === 'notes' ? 0 : 2 * built.barLen, // two bars of clicks (four beats) before the band comes in
     tempo: tempoOf(ex), t0: ctx.currentTime + 0.12, scheduledTo: 0,
   });
   markPlaying(ex.id, mode);
@@ -222,7 +225,7 @@ function renderExamples() {
     const card = el('article', 'ex-card');
     card.id = `ex-${ex.id}`;
     card.append(el('h3', 'sub', ex.title));
-    const meta = [ex.capo ? `Capo ${ex.capo}` : null, `Starts at ♩ ${ex.tempo}`, ex.tab ? null : 'Backing only'].filter(Boolean).join(' · ');
+    const meta = [ex.capo ? `Capo ${ex.capo}` : null, `Starts at tempo ${ex.tempo}`, ex.tab ? null : 'Backing only'].filter(Boolean).join(' · ');
     card.append(el('p', 'hint', `${ex.note} ${meta}.`));
     if (ex.tab && !ex.hideTab) {
       const pre = el('pre', 'tab', asciiTab(ex.tab));
