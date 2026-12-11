@@ -7,8 +7,15 @@
 //            order written (low string first rolls up, high string first rolls down)
 //   r/1      a rest of 1 beat
 // Strings are numbered 1 (high e) to 6 (low E). Frets are counted from the capo.
+// Lengths are in quarter notes, but the page's tempo counts half notes, two to the bar, the way
+// bluegrass is counted and the way the Salt Creek sheet marks it (half note = 160).
 
 const OPEN = [64, 59, 55, 50, 45, 40]; // string 1..6, no capo
+
+/** Quarter notes per tempo beat: the tempo counts half notes. */
+export const QUARTERS_PER_BEAT = 2;
+/** Seconds per quarter note at a tempo given in half notes per minute. */
+export const secondsPerQuarter = (tempo) => 60 / (tempo * QUARTERS_PER_BEAT);
 const ROLL_GAP = 0.04; // beats between the notes of a rolled chord
 
 export const STRING_NAMES = ['e', 'B', 'G', 'D', 'A', 'E'];
@@ -171,23 +178,23 @@ export const WEEK = {
     {
       id: 'mon', name: 'Monday', focus: 'Learn the Salt Creek B part slowly',
       blocks: [
-        { min: 5, title: 'Warm-up: box shift', text: 'Strings 1 and 2 at ♩ 60 to 70. Slide up into each new box.', ex: ['box-shift'] },
+        { min: 5, title: 'Warm-up: box shift', text: 'Strings 1 and 2 at tempo 60 to 70. Slide up into each new box.', ex: ['box-shift'] },
         { min: 10, title: 'G triads, strings 6 to 4', text: 'Find all four spots. Noodle in the box around each one, then come back to the triad.', ex: ['g-triads'] },
         { min: 10, title: 'Tony Rice-style minor lick', text: 'Part 1 only, slowly: the rolled chords, then the single-note line.', ex: ['rice-1'] },
-        { min: 20, title: 'Salt Creek B part', text: 'At ♩ 80, two bars at a time, then join them up.', ex: ['salt-b'] },
+        { min: 20, title: 'Salt Creek B part', text: 'At tempo 80, two bars at a time, then join them up.', ex: ['salt-b'] },
         { min: 10, title: 'Transcribe a vocal melody', text: 'Work out the first phrase of "No More Lonely Nights" by ear.' },
-        { min: 5, title: 'Run-through', text: 'Salt Creek A part, then the B part, at ♩ 80.', ex: ['salt-a', 'salt-b'] },
+        { min: 5, title: 'Run-through', text: 'Salt Creek A part, then the B part, at tempo 80.', ex: ['salt-a', 'salt-b'] },
       ],
     },
     {
       id: 'tue', name: 'Tuesday', focus: 'Add the IV chord and the licks, and speed up the B part',
       blocks: [
-        { min: 5, title: 'Warm-up: box shift', text: '♩ 70 to 80 on strings 1 and 2, then try strings 2 and 3.', ex: ['box-shift'] },
+        { min: 5, title: 'Warm-up: box shift', text: 'Tempo 70 to 80 on strings 1 and 2, then try strings 2 and 3.', ex: ['box-shift'] },
         { min: 10, title: 'Triads: add the IV chord', text: 'G on strings 6 to 4, then C a string up on strings 5 to 3.', ex: ['g-c-triads'] },
         { min: 10, title: 'Licks that resolve to G', text: 'The escape lick down to the lowest G, and the open to 3rd box to open lick.', ex: ['lick-resolve', 'lick-open'] },
-        { min: 20, title: 'Salt Creek B part', text: '♩ 90 to 100. Clean up the 7-5-7-5-3 run, then play the A part into the B part.', ex: ['salt-b'] },
+        { min: 20, title: 'Salt Creek B part', text: 'Tempo 90 to 100. Clean up the 7-5-7-5-3 run, then play the A part into the B part.', ex: ['salt-b'] },
         { min: 10, title: 'Tony Rice-style minor lick', text: 'Part 1 at a steady tempo, then start part 2.', ex: ['rice-1', 'rice-2'] },
-        { min: 5, title: 'Run-through', text: 'The whole tune, AABB, at ♩ 90.', ex: ['salt-full'] },
+        { min: 5, title: 'Run-through', text: 'The whole tune, AABB, at tempo 90.', ex: ['salt-full'] },
       ],
     },
     {
@@ -197,7 +204,7 @@ export const WEEK = {
         { min: 10, title: 'Triads and improvising', text: 'Use the triads to improvise in C, then in D.', ex: ['improv-c', 'improv-d'] },
         { min: 5, title: 'Tony Rice-style minor lick', text: 'Both parts, start to finish.', ex: ['rice-1', 'rice-2'] },
         { min: 10, title: 'Finish the transcription', text: 'Finish the "No More Lonely Nights" phrase and play it back.' },
-        { min: 20, title: 'Salt Creek, whole tune', text: 'AABB at ♩ 100 to 110. Record one take.', ex: ['salt-full'] },
+        { min: 20, title: 'Salt Creek, whole tune', text: 'AABB at tempo 100 to 110. Record one take.', ex: ['salt-full'] },
         { min: 10, title: 'An older tune', text: 'Whiskey Before Breakfast or Arkansas Traveler, and the rhythm part in C.' },
       ],
     },

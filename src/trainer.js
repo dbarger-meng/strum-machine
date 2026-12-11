@@ -1,15 +1,15 @@
 // Fretboard trainer page: draw a note on a treble staff, let the player tap it on the neck.
 
-import { AudioEngine } from './audio.js?v=39';
-import { GLYPHS } from './notation-glyphs.js?v=39';
+import { AudioEngine } from './audio.js?v=40';
+import { GLYPHS } from './notation-glyphs.js?v=40';
 import {
   STRINGS, positionsFor, spellInKey, ledgerLines, KEYS, keySignatureSteps, nextQuestion, answersFor, noteLabel, judgeTap, positionKey, hasInlay,
-} from './fretboard.js?v=39';
+} from './fretboard.js?v=40';
 
-import { renderNeck } from './neck.js?v=39';
+import { renderNeck } from './neck.js?v=40';
 import {
   recordQuestion, heatValue, heatBin, worstPlaces, HEAT_COLOURS, HEAT_INK,
-} from './heatmap.js?v=39';
+} from './heatmap.js?v=40';
 
 const $ = (id) => document.getElementById(id);
 const STORE = 'strumstudio.fretboard';

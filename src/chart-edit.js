@@ -1,8 +1,8 @@
 // Chord chart editing: the chord palette for a key, and drag-and-drop edits on a list of bars.
 // A chart is an array of bars, each an array of chord names, e.g. [['G'], ['C', 'D']].
 
-import { FLAT_MAJOR_TONICS, mod12, parseChord, pcName } from './music.js?v=39';
-import { parseChart, formatChart } from './song.js?v=39';
+import { FLAT_MAJOR_TONICS, mod12, parseChord, pcName } from './music.js?v=40';
+import { parseChart, formatChart } from './song.js?v=40';
 
 export const MAX_CHORDS_PER_BAR = 4;
 
