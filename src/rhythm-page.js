@@ -1,11 +1,11 @@
 // Rhythm dictation page: play four bars, let the player write the rhythm, then check it.
 
-import { holdToStep } from './hold-step.js?v=38';
-import { AudioEngine } from './audio.js?v=38';
-import { drawBar } from './rhythm-notation.js?v=38';
+import { holdToStep } from './hold-step.js?v=39';
+import { AudioEngine } from './audio.js?v=39';
+import { drawBar } from './rhythm-notation.js?v=39';
 import {
   METERS, VALUES, canFill, randomDictation, addValue, undoLast, remaining, sameRhythm,
-} from './rhythm.js?v=38';
+} from './rhythm.js?v=39';
 
 const $ = (id) => document.getElementById(id);
 const STORE = 'strumstudio.rhythm';

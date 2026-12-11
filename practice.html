@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Practice · Strum Studio</title>
+  <meta name="description" content="This week's practice plan, with every lesson example playable as notes, over a backing band, or as backing alone.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1b2b44">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Strum Studio">
+  <link rel="stylesheet" href="styles.css?v=39">
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div>
+      <h1>Strum Studio</h1>
+      <p>This week's practice plan, with every example ready to hear and play along with.</p>
+    </div>
+  </div>
+  <nav class="site-nav" aria-label="Pages">
+    <a href="./">Play along</a>
+    <a href="fretboard.html">Fretboard trainer</a>
+    <a href="intervals.html">Intervals</a>
+    <a href="rhythm.html">Rhythm</a>
+    <a href="triads.html">Triads</a>
+    <a href="scales.html">Scales</a>
+    <a href="practice.html" aria-current="page">Practice</a>
+  </nav>
+</header>
+
+<main>
+  <section class="card" aria-labelledby="h-plan">
+    <div class="card-head">
+      <h2 id="h-plan">This week</h2>
+      <p id="weekLabel" class="hint"></p>
+    </div>
+    <div class="row">
+      <div class="field">
+        <span id="dayLabel">Day</span>
+        <div id="days" class="segmented" role="radiogroup" aria-labelledby="dayLabel"></div>
+      </div>
+      <button id="resetWeek" type="button" class="quiet">Clear ticks</button>
+    </div>
+    <p id="dayInfo" class="hint plan-info"></p>
+    <ol id="blocks" class="plan-list"></ol>
+    <h3 class="sub">If you have extra time</h3>
+    <ul id="extra" class="plan-extra"></ul>
+  </section>
+
+  <section class="card" aria-labelledby="h-examples">
+    <div class="card-head">
+      <h2 id="h-examples">Examples</h2>
+      <div class="row">
+        <label class="inline"><input id="loop" type="checkbox"> Loop</label>
+        <button id="stopAll" type="button" class="quiet">Stop</button>
+      </div>
+    </div>
+    <p class="hint">Play notes plays the example alone. Notes + backing and Backing only start after a bar of clicks, with a boom-chuck rhythm guitar and bass. Each example keeps its own tempo.</p>
+    <div id="examples" class="ex-list"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Everything stays on your device. Notation symbols from the Bravura font by Steinberg, used under the <a href="licenses/Bravura-OFL.txt">SIL Open Font License</a>. Guitar recordings from the <a href="https://github.com/gleitz/midi-js-soundfonts">FluidR3 GM soundfont</a> by Frank Wen, used under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
+</footer>
+
+<script type="module" src="src/practice-page.js?v=39"></script>
+</body>
+</html>

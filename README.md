@@ -47,6 +47,8 @@ Browsers block ES modules opened from `file://`, so use `npm start` (or any stat
 
 **Scale shapes.** `scales.html` shows major, natural minor, major and minor pentatonic, blues, Mixolydian and Dorian scales across the whole neck or one position at a time (the five pentatonic boxes; three notes per string for seven-note scales), labelled by note or scale degree, with a Play button. Notes are spelled for the key.
 
+**Practice.** `practice.html` holds the week's practice plan: pick a day to see its blocks (about an hour), tick each one off as you go (kept on the device), and jump to the examples it uses. Each lesson example shows its tab and can play the notes alone, the notes over a boom-chuck backing band, or the backing alone, at its own tempo, looped or once. Change the plan and examples in `src/practice.js`; `npm test` checks that every bar adds up and every chart parses.
+
 **Load a tune.** Drop a file or paste text:
 
 | Format | Notes |
@@ -107,6 +109,8 @@ triads.html, scales.html  triad and scale shape pages
 src/shapes.js    triad and scale shapes, positions and key-correct spelling
 src/neck.js      neck diagram with labelled dots, shared by the shape pages
 src/triads-page.js, src/scales-page.js  the shape pages' controls
+practice.html    weekly practice plan and lesson examples
+src/practice.js  the plan and examples (compact tab), tab parsing and ASCII tab; src/practice-page.js runs the page
 src/chart-edit.js chord palette and drag-and-drop chart edits
 src/parsers.js   tab, ABC, MusicXML/MXL and MIDI importers
 src/audio.js     Web Audio: sampled guitar, Karplus-Strong fallback, fiddle, chop, click, reverb

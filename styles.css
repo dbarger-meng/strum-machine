@@ -499,3 +499,27 @@ h3.sub { margin: 16px 0 2px; font: 700 1.05rem var(--slab); }
 .heat-zero-key { padding-left: 10px; }
 .heat-worst { margin: 6px 0 12px; padding-left: 1.4em; font-size: 0.92rem; }
 .heat-worst li { margin: 2px 0; }
+
+/* ---- practice page ---- */
+.plan-info { margin-top: 10px; }
+.plan-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.plan-block { padding: 8px 10px; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--brass); border-radius: 3px; }
+.plan-block.done { border-left-color: var(--line); opacity: 0.7; }
+.plan-check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.plan-check input { width: 18px; height: 18px; accent-color: var(--ink); }
+.plan-title b { font: 700 1rem var(--slab); }
+.plan-min { color: var(--ink-soft); font-size: 0.85rem; }
+.plan-text { margin: 2px 0 0 26px; font-size: 0.93rem; }
+.plan-ex { margin: 2px 0 0 26px; font-size: 0.88rem; }
+.plan-ex a, .plan-extra a { color: var(--brass); }
+.plan-extra { margin: 6px 0 0; padding-left: 20px; font-size: 0.93rem; }
+.plan-extra .plan-ex { margin-left: 0; }
+.ex-list { display: grid; gap: 10px; }
+.ex-card { padding: 4px 12px 12px; background: #fff; border: 1px solid var(--line); border-radius: 4px; scroll-margin-top: 12px; }
+.ex-card .tab {
+  margin: 10px 0 6px; padding: 8px 10px; overflow-x: auto; background: var(--paper);
+  border: 1px solid var(--line); border-radius: 3px; font: 0.86rem/1.25 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.ex-chart { margin: 6px 0 10px; font-size: 0.88rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+.ex-controls { align-items: center; }
+.ex-controls button[aria-pressed="true"] { background: var(--chop); color: var(--paper); border-color: var(--chop); }
