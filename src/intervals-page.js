@@ -1,12 +1,12 @@
 // Interval trainer page: "find the 5th above this note" and "name the interval between two notes".
 
-import { AudioEngine } from './audio.js?v=38';
-import { renderNeck } from './neck.js?v=38';
-import { positionsFor, positionKey } from './fretboard.js?v=38';
-import { pretty } from './shapes.js?v=38';
+import { AudioEngine } from './audio.js?v=39';
+import { renderNeck } from './neck.js?v=39';
+import { positionsFor, positionKey } from './fretboard.js?v=39';
+import { pretty } from './shapes.js?v=39';
 import {
   INTERVAL_SETS, intervalBySemis, nameOf, spellUpper, spellPair, findQuestion, nameQuestion,
-} from './intervals.js?v=38';
+} from './intervals.js?v=39';
 
 const $ = (id) => document.getElementById(id);
 const STORE = 'strumstudio.intervals';
