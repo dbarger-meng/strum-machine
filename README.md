@@ -47,7 +47,7 @@ Browsers block ES modules opened from `file://`, so use `npm start` (or any stat
 
 **Scale shapes.** `scales.html` shows major, natural minor, major and minor pentatonic, blues, Mixolydian and Dorian scales across the whole neck or one position at a time (the five pentatonic boxes; three notes per string for seven-note scales), labelled by note or scale degree, with a Play button. Notes are spelled for the key.
 
-**Practice.** `practice.html` holds the week's practice plan: pick a day to see its blocks (about an hour), tick each one off as you go (kept on the device), and jump to the examples it uses. Each lesson example shows its tab and can play the notes alone, the notes over a boom-chuck backing band, or the backing alone, at its own tempo, looped or once. The tempo here counts half notes, two to the bar, the way bluegrass is counted (the play-along page counts quarter notes). Change the plan and examples in `src/practice.js`; `npm test` checks that every bar adds up and every chart parses.
+**Practice.** `practice.html` holds the week's practice plan: pick a day to see its blocks (about an hour), tick each one off as you go (kept on the device), and jump to the examples it uses. A how-to section explains using a first-position triad shape (G, then C a string up) to find the pentatonic box around it. Each lesson example shows its tab and can play the notes alone, the notes over a boom-chuck backing band, or the backing alone, at its own tempo, looped or once. The tempo here counts half notes, two to the bar, the way bluegrass is counted (the play-along page counts quarter notes). Change the plan and examples in `src/practice.js`; `npm test` checks that every bar adds up and every chart parses.
 
 **Load a tune.** Drop a file or paste text:
 

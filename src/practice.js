@@ -151,6 +151,29 @@ export const EXAMPLES = [
     hideTab: true,
   },
   {
+    id: 'g-triad-box', title: 'G triad into the G pentatonic box', tempo: 70,
+    note: 'The G triad on strings 6 to 4, then up and back down the first-position G major pentatonic box around it, landing on the low G.',
+    tab: '6:3 5:2 4:0 5:2 6:3/2 | 6:3 5:0 5:2 4:0 4:2 3:0 3:2 2:0 | 2:3 1:0 1:3 1:0 2:3 2:0 3:2 3:0 | 4:2 4:0 5:2 5:0 6:3/2 |',
+    chart: '| G | G | G | G |',
+  },
+  {
+    id: 'c-triad-box', title: 'C triad into the C pentatonic box', tempo: 70,
+    note: 'The C triad a string up, on strings 5 to 3, then up and back down the first-position C major pentatonic box around it, landing on C.',
+    tab: '5:3 4:2 3:0 4:2 5:3/2 | 5:3 4:0 4:2 3:0 3:2 2:1 2:3 1:0 | 1:3 1:0 2:3 2:1 3:2 3:0 4:2 4:0 | 4:2 4:0 5:3/3 |',
+    chart: '| C | C | C | C |',
+  },
+  {
+    id: 'g-to-c-box', title: 'G box to C box and back', tempo: 70,
+    note: 'Two bars from the G triad and its box, two from the C triad and its box, then back to G. Each change lands on a note of the new triad.',
+    tab: '6:3 5:2 4:0 5:2 6:3/2 | 6:3 5:0 5:2 4:0 4:2 3:0 3:2 2:0 | 5:3 4:2 3:0 4:2 5:3/2 | 5:3 4:0 4:2 3:0 3:2 2:1 2:3 1:0 | 1:3 1:0 2:3 2:0 3:2 3:0 4:2 4:0 | 5:2 5:0 6:3/3 |',
+    chart: '| G | G | C | C | G | G |',
+  },
+  {
+    id: 'g-c-backing', title: 'Backing: G and C, two bars each', tempo: 70,
+    note: 'Improvise from the G box over G and the C box over C, aiming for a triad note when the chord changes. Rhythm only.',
+    chart: '| G | G | C | C |',
+  },
+  {
     id: 'improv-c', title: 'Backing for improvising in C major', tempo: 90,
     note: 'Improvise from the triads and the box around them. Rhythm only.',
     chart: '| C | F | G | C |',
@@ -164,6 +187,22 @@ export const EXAMPLES = [
     id: 'dom7-circle', title: 'Dominant 7ths around the circle of fifths', tempo: 90,
     note: 'Counterclockwise from C: the plain chord for a bar, then its 7th for a bar, which leads into the next chord.',
     chart: '| C | C7 | F | F7 | Bb | Bb7 | Eb | Eb7 |\n| Ab | Ab7 | Db | Db7 | Gb | Gb7 | B | B7 |\n| E | E7 | A | A7 | D | D7 | G | G7 |',
+  },
+];
+
+// ---------- how-to sections ----------
+
+export const LESSONS = [
+  {
+    id: 'triad-box',
+    title: 'From the triad to the pentatonic box',
+    paras: [
+      'The G triad in first position, on strings 6 to 4 (3rd fret, 2nd fret, open), is G, B and D: the root, 3rd and 5th of G. All three are in the G major pentatonic scale, G A B D E. The two notes it lacks, A and E, sit on the frets right around the shape (open A string, 2nd fret of the D string, and so on). Add them and you have the first-position pentatonic box. The triad is the frame, and the box fills it in.',
+      'So start from the shape you can see. Play the triad, then wander through the box around it, and come back to a triad note to finish. The strongest landing spot is the root, the low G on the 6th string, 3rd fret.',
+      'Now move up to C, the IV chord. Play the C triad one string higher, on strings 5 to 3 (3rd fret, 2nd fret, open): C, E and G. The C major pentatonic, C D E G A, sits around that shape in the same first-position frets. Work out of that box the same way and resolve to C on the 5th string, 3rd fret.',
+      'Then switch between them: two bars from the G triad and its box, two bars from the C triad and its box. When the chord changes, aim for a note of the new triad.',
+    ],
+    ex: ['g-triad-box', 'c-triad-box', 'g-to-c-box', 'g-c-backing'],
   },
 ];
 

@@ -523,3 +523,6 @@ h3.sub { margin: 16px 0 2px; font: 700 1.05rem var(--slab); }
 .ex-chart { margin: 6px 0 10px; font-size: 0.88rem; color: var(--ink-soft); overflow-wrap: anywhere; }
 .ex-controls { align-items: center; }
 .ex-controls button[aria-pressed="true"] { background: var(--chop); color: var(--paper); border-color: var(--chop); }
+.lessons { display: grid; gap: 16px; }
+.lesson-text { margin: 0 0 10px; max-width: 68ch; }
+.lessons .plan-ex { margin-left: 0; }
